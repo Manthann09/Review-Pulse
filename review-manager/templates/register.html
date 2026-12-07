@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sign up - ReviewPulse{% endblock %}
+{% block content %}
+<div class="auth-box card">
+  <h1>Review<span class="accent">Pulse</span></h1>
+  <p class="muted">Never miss a bad review again.</p>
+  <form method="post">
+    <label>Business name</label>
+    <input name="business_name" required placeholder="e.g. Sharma's Dhaba">
+    <label>Business type</label>
+    <select name="business_type">
+      <option value="restaurant">Restaurant / Cafe</option>
+      <option value="clinic">Clinic / Hospital</option>
+      <option value="other">Other</option>
+    </select>
+    <label>Email</label>
+    <input type="email" name="email" required>
+    <label>Password</label>
+    <input type="password" name="password" required minlength="6">
+    <button class="btn" type="submit">Create account</button>
+  </form>
+  <p class="small">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="report-head">
+  <div>
+    <h1>Report: last {{ days }} days</h1>
+    <p class="muted">{{ start }} to today</p>
+  </div>
+  <form method="get" class="filters">
+    <select name="days" onchange="this.form.submit()">
+      {% for d in [7, 30, 90] %}
+        <option value="{{ d }}" {% if days == d %}selected{% endif %}>Last {{ d }} days</option>
+      {% endfor %}
+    </select>
+    <button class="btn ghost" type="button" onclick="window.print()">Print / PDF</button>
+  </form>
+</div>
+
+{% if summary.total == 0 %}
+  <div class="card empty"><p>No reviews in this period.</p></div>
+{% else %}
+<div class="stats">
+  <div class="card stat"><span class="label">New reviews</span><span class="value">{{ summary.total }}</span></div>
+  <div class="card stat"><span class="label">Average rating</span>
+    <span class="value">{{ summary.avg_rating }}
+      {% if previous.avg_rating %}
+        {% set diff = (summary.avg_rating - previous.avg_rating) | round(1) %}
+        <small class="{{ 'up' if diff >= 0 else 'down' }}">{{ '▲' if diff >= 0 else '▼' }} {{ diff | abs }}</small>
+      {% endif %}
+    </span>
+  </div>
+  <div class="card stat {% if summary.negative %}alert{% endif %}"><span class="label">Negative reviews</span><span class="value">{{ summary.negative }}</span></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>What customers complain about</h2>
+    {% if complaints %}
+      {% set top = complaints[0].n %}
+      {% for c in complaints %}
+        <div class="bar-row">
+          <span class="bar-label wide">{{ c.category }}</span>
+          <div class="bar-track"><div class="bar-fill negative" style="width: {{ (100 * c.n / top) | round }}%"></div></div>
+          <span class="bar-num">{{ c.n }}</span>
+        </div>
+      {% endfor %}
+      <p class="insight">Biggest issue: <strong>{{ complaints[0].category }}</strong>. Fixing this first will lift your rating the most.</p>
+    {% else %}
+      <p class="muted">No complaints this period.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>What customers love</h2>
+    {% if praise %}
+      {% set top = praise[0].n %}
+      {% for c in praise %}
+        <div class="bar-row">
+          <span class="bar-label wide">{{ c.category }}</span>
+          <div class="bar-track"><div class="bar-fill positive" style="width: {{ (100 * c.n / top) | round }}%"></div></div>
+          <span class="bar-num">{{ c.n }}</span>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="muted">No positive reviews this period.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if worst %}
+<div class="card">
+  <h2>Most serious reviews</h2>
+  {% for r in worst %}
+    <div class="review-item">
+      <div class="review-head">
+        <strong>{{ r.reviewer_name }}</strong>
+        <span class="stars">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span>
+        <span class="tag">{{ r.category }}</span>
+        <span class="pill {{ 'positive' if r.status == 'replied' else 'negative' }}">{{ 'replied' if r.status == 'replied' else 'no reply' }}</span>
+      </div>
+      <p>{{ r.review_text }}</p>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

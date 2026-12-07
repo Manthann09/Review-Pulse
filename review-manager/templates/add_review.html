@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Add reviews</h1>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Add one review</h2>
+    <p class="muted small">Copy a review from Google Maps and paste it here.</p>
+    <form method="post">
+      <label>Customer name</label>
+      <input name="reviewer_name" required>
+      <label>Rating</label>
+      <select name="rating">
+        {% for s in range(5, 0, -1) %}<option value="{{ s }}">{{ s }} ★</option>{% endfor %}
+      </select>
+      <label>Review text</label>
+      <textarea name="review_text" rows="5" required></textarea>
+      <label>Date</label>
+      <input type="date" name="review_date" value="{{ today }}" required>
+      <label>Source</label>
+      <select name="source">
+        <option>Google</option><option>Zomato</option><option>Swiggy</option>
+        <option>Practo</option><option>Justdial</option><option>Other</option>
+      </select>
+      <button class="btn" type="submit">Save and analyse</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Import many at once (CSV)</h2>
+    <p class="muted small">Your CSV needs these column headings:</p>
+    <pre>reviewer_name,rating,review_text,review_date
+Amit Kumar,2,"Food was cold",2026-12-01</pre>
+    <p class="muted small">Dates must be YYYY-MM-DD. A <code>sample_reviews.csv</code> file comes with the project so you can test.</p>
+    <form method="post" action="{{ url_for('import_reviews') }}" enctype="multipart/form-data">
+      <input type="file" name="csv_file" accept=".csv" required>
+      <button class="btn" type="submit">Import CSV</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

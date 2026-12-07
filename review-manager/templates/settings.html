@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Settings</h1>
+<div class="card narrow">
+  <form method="post">
+    <label>Business name</label>
+    <input name="business_name" value="{{ user.business_name }}" required>
+    <label>Business type</label>
+    <select name="business_type">
+      {% for value, label in [('restaurant', 'Restaurant / Cafe'), ('clinic', 'Clinic / Hospital'), ('other', 'Other')] %}
+        <option value="{{ value }}" {% if user.business_type == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <label>Send negative-review alerts to</label>
+    <input type="email" name="alert_email" value="{{ user.alert_email or '' }}">
+    <button class="btn" type="submit">Save</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Reply to {{ review.reviewer_name }}</h1>
+
+<div class="card review-item border-{{ review.sentiment }}">
+  <div class="review-head">
+    <span class="stars">{{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }}</span>
+    <span class="pill {{ review.sentiment }}">{{ review.sentiment }}</span>
+    <span class="tag">{{ review.category }}</span>
+    <span class="muted small">{{ review.review_date }}</span>
+  </div>
+  <p>{{ review.review_text }}</p>
+</div>
+
+<div class="card">
+  <h2>Your reply</h2>
+  <p class="muted small">We've drafted a reply for you. Edit it so it sounds like you, then save it and paste it on Google Maps.</p>
+  <form method="post">
+    <textarea id="reply_text" name="reply_text" rows="6">{{ draft }}</textarea>
+    <div class="actions">
+      <button class="btn" type="submit">Save as replied</button>
+      <button class="btn ghost" type="button" onclick="copyReply(this)">Copy text</button>
+      <a class="btn ghost" href="{{ url_for('reply', review_id=review.id) }}">New draft</a>
+    </div>
+  </form>
+</div>
+
+<script>
+function copyReply(button) {
+  navigator.clipboard.writeText(document.getElementById('reply_text').value);
+  button.textContent = 'Copied!';
+}
+</script>
+{% endblock %}

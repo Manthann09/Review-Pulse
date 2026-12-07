@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>All reviews</h1>
+
+<form class="filters" method="get">
+  <select name="sentiment">
+    <option value="">All moods</option>
+    {% for s in ['positive', 'neutral', 'negative'] %}
+      <option value="{{ s }}" {% if sentiment == s %}selected{% endif %}>{{ s|capitalize }}</option>
+    {% endfor %}
+  </select>
+  <select name="status">
+    <option value="">Any status</option>
+    <option value="new" {% if status == 'new' %}selected{% endif %}>Not replied</option>
+    <option value="replied" {% if status == 'replied' %}selected{% endif %}>Replied</option>
+  </select>
+  <button class="btn" type="submit">Filter</button>
+</form>
+
+{% if not reviews %}
+  <div class="card empty"><p>No reviews match this filter.</p></div>
+{% endif %}
+
+{% for r in reviews %}
+  <div class="card review-item border-{{ r.sentiment }}">
+    <div class="review-head">
+      <strong>{{ r.reviewer_name }}</strong>
+      <span class="stars">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span>
+      <span class="pill {{ r.sentiment }}">{{ r.sentiment }}</span>
+      <span class="tag">{{ r.category }}</span>
+      <span class="muted small">{{ r.source }} · {{ r.review_date }}</span>
+    </div>
+    <p>{{ r.review_text }}</p>
+    {% if r.reply_text %}
+      <div class="reply-box"><span class="small muted">Your reply</span><br>{{ r.reply_text }}</div>
+    {% endif %}
+    <div class="actions">
+      <a class="btn small-btn" href="{{ url_for('reply', review_id=r.id) }}">
+        {{ 'Edit reply' if r.status == 'replied' else 'Draft reply' }}
+      </a>
+      <form method="post" action="{{ url_for('delete_review', review_id=r.id) }}"
+            onsubmit="return confirm('Delete this review?');">
+        <button class="btn ghost small-btn" type="submit">Delete</button>
+      </form>
+    </div>
+  </div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ user.business_name }}</h1>
+<p class="muted">Your reputation at a glance</p>
+
+{% if stats.total == 0 %}
+  <div class="card empty">
+    <h2>No reviews yet</h2>
+    <p>Add your first reviews by hand or import a CSV file.</p>
+    <a class="btn" href="{{ url_for('add_review') }}">Add reviews</a>
+  </div>
+{% else %}
+<div class="stats">
+  <div class="card stat"><span class="label">Average rating</span><span class="value">{{ stats.avg_rating }} <small>/ 5</small></span></div>
+  <div class="card stat"><span class="label">Total reviews</span><span class="value">{{ stats.total }}</span></div>
+  <div class="card stat"><span class="label">Reply rate</span><span class="value">{{ stats.reply_rate }}%</span></div>
+  <div class="card stat {% if stats.urgent %}alert{% endif %}"><span class="label">Need a reply</span><span class="value">{{ stats.urgent }}</span></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Star breakdown</h2>
+    {% for star, n in star_counts.items() %}
+      <div class="bar-row">
+        <span class="bar-label">{{ star }} ★</span>
+        <div class="bar-track"><div class="bar-fill star{{ star }}" style="width: {{ (100 * n / stats.total) | round }}%"></div></div>
+        <span class="bar-num">{{ n }}</span>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h2>Customer mood</h2>
+    {% for label, n in [('Positive', stats.positive), ('Neutral', stats.neutral), ('Negative', stats.negative)] %}
+      <div class="bar-row">
+        <span class="bar-label">{{ label }}</span>
+        <div class="bar-track"><div class="bar-fill {{ label|lower }}" style="width: {{ (100 * n / stats.total) | round }}%"></div></div>
+        <span class="bar-num">{{ n }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Negative reviews waiting for a reply</h2>
+  {% if urgent %}
+    {% for r in urgent %}
+      <div class="review-item">
+        <div class="review-head">
+          <strong>{{ r.reviewer_name }}</strong>
+          <span class="stars">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span>
+          <span class="tag">{{ r.category }}</span>
+          <span class="muted small">{{ r.review_date }}</span>
+        </div>
+        <p>{{ r.review_text }}</p>
+        <a class="btn small-btn" href="{{ url_for('reply', review_id=r.id) }}">Reply now</a>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">All caught up. Every negative review has a reply.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
